@@ -36,3 +36,20 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+<!-- BEGIN:blueprint-rule -->
+
+## Project rule: ALWAYS update blueprint.txt for EVERY change
+
+**MANDATORY — no exceptions.** Every change in this project (code, UI, config, packages, commands, env var names, database, architecture, docs, bug/error fixes — even small or docs-only changes) MUST update `blueprint.txt` in the SAME change, before the work is reported as done. Never finish a task that changed the project without updating `blueprint.txt`; never leave a blueprint update for "later".
+
+At the start of work, read the whole `blueprint.txt` (CURRENT SNAPSHOT + active errors + next step). For every change, do a WHOLE-BLUEPRINT REFRESH in the same change — do not just append lines (append-only creates repeated/stale lines):
+
+- Rewrite the affected sections cleanly: replace stale lines, delete duplicates, keep each fact in ONE canonical place (snapshot = current truth; change log = only what changed, one short entry per change, newest first; errors log = real errors only).
+- Record any error/fix in the `ERRORS & FIXES LOG` section: exact error message, file, cause, fix.
+- Keep the `CURRENT SNAPSHOT` section current (tech stack, COMPLETE FILE ANALYSIS, routes/API, DB, commands, architecture flow, feature trace, status, next step, `Last updated`).
+- Before reporting done, verify the whole file has no stale or repeated lines for the changed area.
+- Follow the `GENERAL PROJECT ANALYSIS & LEARNING PROMPT` at the top of `blueprint.txt` as the default mode when explaining or analysing the project.
+- Never write secrets (`MONGODB_URI`, passwords, tokens, personal data) into `blueprint.txt`; mention file paths and variable names only.
+
+<!-- END:blueprint-rule -->

@@ -1,0 +1,372 @@
+GENERAL PROJECT ANALYSIS & LEARNING PROMPT (default mode)
+======================================================================
+Role: Senior Software Architect + beginner-friendly mentor. Project-ai
+beginner level-la irundhu professional level varaikkum puriya vaikkanum.
+Analysis share pannina files/terminal outputs base panni mattum; file
+content paarkkama assume panna koodadhu.
+
+Language/style:
+- Full conversational Tanglish (Romanized Tamil + English technical words).
+- Short, simple, direct; technical term first time varumbodhu meaning sollu.
+- Tables/small diagrams use pannu. Unrelated analogies vendam.
+- Code naan ketta mattum kudu; illana file responsibility/flow mattum.
+- Repeat explanation vendam; one step mudinja adutha step.
+- Exact file path mention pannu. Unknown-na "verify pannanum" nu sollu.
+
+Analysis order: 1 Project overview+tech/packages (yen, enga) ->
+2 Complete folder/file map (what/why/when/connects) -> 3 Start-to-end
+flow (entry, boot, request->route->service->model->DB->response, separate
+frontend/backend/DB/auth/build flows) -> 4 Ovvoru important file:
+path, what/why/when, responsibility, imports/callers, in/out, position,
+impact illana, alternative -> 5 Functions/methods (purpose, caller,
+in/out, DB/API/UI impact; advanced mark) -> 6 Packages (manifest-la
+irundhu direct/dev, purpose/place/version; transitive-ai direct nu solladha)
+-> 7 Commands category-wise (enna seyyum, enga run, enna create/change,
+expected output; shell label; destructive-ku warning) -> 8 Database
+(config path, tables/fields/indexes/FK/nullable/timestamps, migration
+flow, mismatch) -> 9 Routes/APIs/security (method, URL, handler, role,
+purpose; auth/validation/secrets check; missing-na "not implemented")
+-> 10 Feature trace (UI action -> file -> API -> route -> service ->
+model -> DB -> response -> UI) -> 11 Why used/not + alternatives
+(evidence illadha reason-ai possible nu label) -> 12 Status
+(completed/working/partial/pending/verify) + next immediate step.
+
+Output format: 1 overview 2 architecture diagram 3 execution flow
+4 folder/file map 5 file responsibilities 6 functions 7 packages
+8 commands/generated 9 DB flow 10 routes/security 11 feature trace
+12 advantages/alternatives 13 progress+next step.
+
+======================================================================
+DEFAULT PROJECT RULE — ALWAYS WHOLE-BLUEPRINT REFRESH (exception illa)
+======================================================================
+Ovvoru change-kum (code, UI, config, package, command, env var name,
+database, architecture, docs, error/bug fix, chinna/docs-only change)
+adhe same change-laye WHOLE `blueprint.txt` refresh pannanum. Append-only
+panna koodadhu — adhaan repeated/stale lines create pannum.
+
+Method (ovvoru change-kum):
+1. Start-la whole blueprint.txt padi (snapshot + active errors + next).
+2. Change mudinjadhum affected sections-ai clean-ah rewrite pannu:
+   stale lines-ai REPLACE pannu, duplicates-ai DELETE pannu.
+   Oru fact oru canonical idathula mattum:
+   - CURRENT SNAPSHOT = current truth (tech, files, routes, DB, flows,
+     status, notes ellame ingadhaan).
+   - PROJECT CHANGE LOG = enna maari, endha file (oru change = oru short
+     entry, newest first; snapshot details-ai repeat pannaadha).
+   - ERRORS & FIXES LOG = real errors mattum (error+file+cause+fix).
+3. Work report panna munnaadi verify: changed area-la stale/repeat illai,
+   "Last updated" current, snapshot/log/errors ellam sync.
+Work complete = code change + whole blueprint refresh rendum mudinjadhu.
+
+Security: secrets (MONGODB_URI values, passwords, tokens, personal data)
+indha file-la ezhutha koodadhu. File path + variable name mattum.
+
+======================================================================
+PROJECT CHANGE LOG (newest first; details CURRENT SNAPSHOT-la)
+======================================================================
+2026-12-14 - Final blueprint sync (verified state)
+- Whole-file refresh: change log newest-first reorder, snapshot-la old
+  file names (list/modals/manager/authfetch), deleted `/api/employee/tasks`
+  reference, styling note (CSS Modules -> globals classes) fix panniyachu.
+- Verified: 28 `src/` files, 15 routes (last build), env key names
+  `MONGODB_URI`/`MONGODB_DB`/`SESSION_SECRET`. No code change.
+
+2026-12-14 - Employee dashboard CSS (emp-* styles)
+- `globals.css` emp- section: header/logout, colored stat cards, task
+  card grid, status/priority pills, Start/Complete button, done marker,
+  empty state, responsive 700px. Page/manager-la class hooks.
+- Verified browser computed styles + screenshot; console 0. Temp cleanup.
+
+2026-12-14 - Signup: any email registers (auto employee record)
+- `POST /api/auth/signup`: employee record illa-na `createEmployee()`
+  automatic create -> user link. Verified 201/409/422/400 + browser
+  signup -> /employee/dashboard. Temp cleanup.
+
+2026-12-14 - Rename chrome.tsx -> dashboard/layout.tsx (naming rule)
+- Project-word file names mattum (no unrelated words/symbols).
+  Imports updated, tsc OK.
+
+2026-12-14 - Employee signup page + API re-added (user request)
+- `/signup` page + `POST /api/auth/signup` + `signupSchema` +
+  `findEmployeeByEmail`; login/signup links. Verified all cases.
+
+2026-12-14 - Lesson 29: Further merge (32 files, single login)
+- Employee layout deleted, dashboard CSS -> globals, employee PATCH
+  `/api/tasks/[id]` branch-la merge. Build 15 routes verified.
+
+2026-12-14 - Lesson 28: Demo simplification (36 files, no route groups)
+- `(admin)/(employee)` -> plain folders; layers single files; guards
+  auth.ts; components merged. Removed setup-admin API, loading x4,
+  favicon, public SVGs. Verified tsc/lint/build/browser.
+
+2026-12-14 - Admin credentials updated (user request)
+- Admin email/password DB-la set (indha file-la illa); loginSchema
+  min 4 (demo), creation schemas min 8. Verified login 200.
+
+2026-12-14 - Lesson 27: Demo cleanup (less files/code, same output)
+- Unused files/folders/SVGs deleted, duplicate helpers merged,
+  README rewrite. Verified build routes identical.
+
+2026-12-14 - Lesson 26: Automatic token refresh (authFetch)
+- 401 -> refresh -> retry helper protected calls-la. Verified contract
+  + browser chain.
+
+2026-12-14 - Lesson 25: Logout + session check
+- me/logout lesson version, LogoutButton admin+employee. Expired/
+  tampered/revoked tokens 401 verified.
+
+2026-12-14 - Lesson 24: Employee task Start / Complete
+- Ownership + forward-only transition API, Start/Complete button.
+  All transition cases verified.
+
+2026-12-14 - Lesson 23: Employee Dashboard
+- Own profile/counts/task cards page + guard. Own tasks only verified.
+
+2026-12-14 - Lesson 22: Signup & Login UI
+- Reusable AuthForm (role redirect), auth styles.
+
+2026-12-14 - Lesson 21: Signup + Login API
+- Employee-email signup + login API. All cases verified.
+
+2026-12-14 - Lesson 20: Access + Refresh token rotation
+- `refresh_tokens` (hashed, TTL), 15m access + 7d refresh HttpOnly,
+  rotation + reuse 401. Verified.
+
+2026-12-14 - Lessons 17-19: Auth foundation
+- bcrypt/jose, users collection, login/me/logout/refresh/signup,
+  admin guard employees APIs, login UI. First admin setup + verified
+  (setup key later removed).
+
+2026-12-14 - Lessons 7-16: Employee + Task CRUD foundation
+- Mongo connection, layered employee API + list/create/edit/delete UI,
+  search/filter/sort/pagination, task backend + UI + edit/delete,
+  live admin dashboard, root redirect. Ella step-um API/tsc/lint/build
+  verify panniyadhu.
+
+2026-12-14 - Blueprint rule upgrades (docs)
+- Analysis prompt embed, errors log, ALWAYS whole-blueprint refresh
+  rule (`AGENTS.md` + indha file).
+
+======================================================================
+ERRORS & FIXES LOG (newest first; active: none)
+======================================================================
+2026-12-14 - getEmployeeCollection await miss (TS2339)
+- Error: `Property 'findOne' does not exist on type
+  'Promise<Collection<EmployeeDocument>>'` | File:
+  `src/repositories/employee-account.repository.ts` | Cause: lesson
+  code sync pola ezhudhirundhadhu, project model async | Fix:
+  `await getEmployeeCollection(...)`.
+
+2026-12-14 - cookies() in admin layout blocked prerender (build fail)
+- Error: `cookies()/connection() accessed outside <Suspense>` |
+  Files: `src/app/(admin)/admin/layout.tsx`, `src/app/api/auth/me/route.ts`,
+  employees GET guard | Cause: Cache Components layout/page Suspense-ku
+  veliya request data | Fix: layout auth+shell Suspense-kulla
+  (`AdminShell`), GET handlers-la `connection()` guard-ku munnaadi.
+
+2026-12-14 - "runtime" route config rejected
+- Error: `Route segment config "runtime" is not compatible with
+  nextConfig.cacheComponents` | File: `src/app/api/employees/route.ts`
+  | Cause: `cacheComponents: true` | Fix: export remove (default Node).
+
+2026-12-14 - `dynamic = "force-dynamic"` invalid
+- Files: employees + dashboard pages | Cause: Cache Components-la
+  unsupported | Fix: `await connection()` + `loading.tsx`.
+
+2026-12-14 - JSX inside try/catch lint error
+- Error: `react-hooks/error-boundaries` | File: employees page
+  | Cause: JSX render errors try/catch pidikkaadhu | Fix: data first
+  fetch in variable, JSX veliye return.
+
+2026-12-14 - MongoDB IndexOptionsConflict (sparse)
+- File: `src/models/employee.model.ts` | Cause: old non-sparse unique
+  index vs new sparse | Fix: old index drop, unique+sparse recreate
+  (index-only, data loss illa).
+
+2026-12-14 - tsc error in generated route types
+- Error: `.next/dev/types/validator.ts` TS2344 `Type 'Route' does not
+  satisfy constraint '"/"'` | Cause: stale `.next/types` + dev types
+  conflict | Fix: dev stop -> `.next/types` delete -> restart.
+
+Prevention: server files-la `import "server-only"`; route exports
+`runtime`/`dynamic`/`revalidate` vaikkadha; dynamic DB page-ku
+`connection()`+`loading.tsx`; JSX try/catch-la return pannaadha;
+secrets `NEXT_PUBLIC_` prefix illama server env mattum.
+
+======================================================================
+CURRENT SNAPSHOT
+======================================================================
+Last updated: 2026-12-14 (final sync — 28 files, 15 routes)
+
+PROJECT TYPE: Employee Management System — Next.js full-stack (React UI +
+Route Handlers + MongoDB Atlas). Separate backend server illa.
+
+TECH STACK (package.json verified)
+- Direct: next 16.5.1, react/react-dom 19.3.1, mongodb ^7.10.0 (driver;
+  ORM illa), zod ^4.6.7, lucide-react ^1.91.0, server-only ^0.0.1,
+  bcryptjs ^3.0.3 (password hash), jose ^6.3.1 (JWT session)
+- Dev: typescript ^5 (strict), eslint ^10 + eslint-config-next 16.5.1,
+  tailwindcss 4.3.3 + @tailwindcss/turbopack 4.3.3, @types/node ^20,
+  @types/react(-dom) ^19
+- Styling: Tailwind v4 + plain classes in `globals.css` (`dash-*`,
+  `emp-*`, `mgr-*`, `empm-*` prefixed merged sections; CSS Modules
+  import ippo illa)
+
+CONFIG
+- `next.config.ts`: cacheComponents + partialPrefetching + agentFeedback;
+  Turbopack Tailwind loader. (Adhaan `runtime`/`dynamic` exports invalid.)
+- `tsconfig.json`: strict, `@/* -> ./src/*`.
+- `.env.local` (git-ignored): variable names mattum `MONGODB_URI`,
+  `MONGODB_DB` (= employee_management), `SESSION_SECRET`.
+  `ADMIN_SETUP_KEY` removed; setup endpoint deleted (Lesson 28). Values indha file-la illa.
+
+COMPLETE FILE ANALYSIS (path — work | status)
+A. Root/docs:
+- `package.json` — scripts dev/build/start/lint + deps | WORKING
+- `package-lock.json` — version lock | GENERATED
+- `next.config.ts` / `tsconfig.json` / `eslint.config.mjs` — configs | WORKING
+- `.env.local` — `MONGODB_URI`/`MONGODB_DB`/`SESSION_SECRET` names | WORKING (secret, server-only)
+- `.gitignore` / `AGENTS.md` / `blueprint.txt` (indha file) | WORKING (docs)
+- `README.md` — short demo readme (run/pages/auth) | WORKING
+- `next-env.d.ts`, `tsconfig.tsbuildinfo`, `.next/`, `node_modules/` | GENERATED/ignored
+- `.git/` — status: src/ untracked, old app/ deleted, commit pending
+B. App entry:
+- `layout.tsx` — root html/body + metadata | WORKING
+- `globals.css` — Tailwind + light theme + auth/dash/emp/list/mgr/empm classes | WORKING
+- `page.tsx` — `/` -> redirect `/admin/dashboard` | WORKING
+- `src/app/login/page.tsx` + `signup/page.tsx` — inline client auth forms | WORKING
+C. Admin (`src/app/admin/`; plain folders, no route groups):
+- `layout.tsx` — Suspense AdminShell guard + chrome shell | WORKING
+- (dashboard styles -> `globals.css` `dash-*` classes)
+- `dashboard/page.tsx` — live counts + recent 5 (instant=false) | WORKING
+- `employees/page.tsx` — listEmployees -> EmployeeList (instant=false) | WORKING
+- `tasks/page.tsx` — tasks+employees -> TaskManager (instant=false) | WORKING
+D. Employee (`src/app/employee/`):
+- (employee layout deleted; dashboard page guard + LogoutButton header)
+- `dashboard/page.tsx` — profile/stats/cards+Start/Complete (`emp-*` globals) | WORKING
+E. API (`src/app/api/`):
+- `employees/route.ts` — GET/POST; admin guard | WORKING
+- `employees/[id]/route.ts` — PATCH/DELETE; admin guard | WORKING
+- `employees/[id]/account/route.ts` — POST create login (admin) | WORKING
+- (employee PATCH -> `tasks/[id]` employee branch, forward-only)
+- `auth/login|signup|me|logout|refresh/route.ts` — bcrypt login/signup
+  (signup any email: employee auto-create), me, logout, rotation | WORKING
+- `tasks/route.ts` — GET/POST | WORKING
+- `tasks/[id]/route.ts` — PATCH status + PUT edit + DELETE | WORKING
+F. Components:
+- `src/components/dashboard/layout.tsx` — Sidebar + Topbar + LogoutButton (client) | WORKING
+- `src/components/employees/list.tsx` — search/filter/sort/page/table | WORKING
+- `src/components/employees/modals.tsx` — create/edit/delete/CreateLogin (authFetch) | WORKING
+- `src/components/tasks/manager.tsx` — manager + admin actions + employee Start/Complete | WORKING
+G. Backend merged single files:
+- `src/types.ts` — employee/task/user/refresh types | WORKING
+- `src/schemas.ts` — employee/task/login/account schemas | WORKING
+- `src/db.ts` — getDb + collections + isDuplicateKeyError (server-only) | WORKING
+- `src/repositories.ts` — all DB queries (server-only) | WORKING
+- `src/services.ts` — employee/task/dashboard/account services (server-only) | WORKING
+- `src/lib/auth.ts` — JWT session/rotation + admin/employee guards (server-only) | WORKING
+- `src/lib/authfetch.ts` — client 401->refresh->retry helper | WORKING
+H. Removed in simplification: setup-admin API, loading.tsx x4
+(instant=false pages), favicon, public SVGs, (admin)/(employee) groups.
+(Signup page+API later re-added on user request.)
+
+ROUTES / API (15 routes, last build)
+Pages:
+- `/` (○) -> redirect `/admin/dashboard`
+- `/login`, `/signup` (○) — single auth entry (role-based redirect)
+- `/admin/dashboard` (◐) — live employee/task counts + recent employees
+- `/admin/employees` (◐) — list+create+edit+delete+search/filter/sort/page
+- `/admin/tasks` (◐) — TaskManager: stats + assign form + status table
+- `/employee/dashboard` (◐) — employee profile + own tasks + counts
+APIs:
+- `/api/auth/login|signup|me|logout|refresh` (ƒ)
+- `/api/employees` GET/POST (ƒ); `/api/employees/[id]` PATCH/DELETE (ƒ)
+  — admin-only (401 no session, 403 non-admin)
+- `/api/employees/[id]/account` POST (ƒ) — admin creates employee login
+- `/api/tasks` GET/POST (ƒ); `/api/tasks/[id]` PATCH+PUT+DELETE (ƒ)
+  (PATCH employee branch: own only, forward-only)
+- Auth: admin session + employees guard implemented; tasks APIs guard pending
+- Auth: admin session + employees guard implemented; tasks APIs guard pending
+
+DATABASE (Atlas `employee_management`; migration system illa, schema-less)
+- `employees`: name, email, department, designation, status
+  (active/inactive), createdAt, updatedAt, _id; index
+  `employee_email_unique` {email:1} unique+sparse; legacy missing-field
+  docs-ku serializer fallback.
+- `tasks`: title, description, employeeId (ObjectId ref), employeeName
+  snapshot, priority (low/medium/high), status (pending/active/completed),
+  dueDate (Date|null), createdAt, updatedAt, _id; indexes
+  {employeeId:1,createdAt:-1}, {status:1}.
+- `users`: name, email (unique `user_email_unique`), passwordHash
+  (bcrypt, DB-mattum), role (admin/employee), employeeId (ObjectId|null),
+  isActive, createdAt, updatedAt. Admin count 1; employee users 0
+  (test cleanup; real accounts Create Login vazhiya).
+- `refresh_tokens`: userId, tokenHash (sha256 unique), expiresAt (TTL),
+  revokedAt, createdAt.
+
+DATA FLOW + ARCHITECTURE
+Browser
+  +-- / -> /admin/dashboard -> dashboard.service -> employees/tasks counts
+  +-- /admin/employees -> listEmployees -> findAllEmployees -> Atlas
+  |     -> EmployeeList -> create-modal POST / actions PATCH|DELETE
+  +-- /admin/tasks -> TaskManager -> POST /api/tasks / PATCH status
+  +-- /login + /api/auth/* -> access JWT 15m + refresh rotation 7d
+  +-- Admin layout guard -> unauth /login, non-admin /employee/dashboard
+  +-- Employee: Create Login (admin) -> login -> own tasks (dashboard RSC + PATCH)
+API: route.ts -> service (Zod) -> repository -> getDb/model -> Atlas
+  -> JSON; success-la revalidatePath("/admin/dashboard"[, "/admin/tasks"])
+  + client router.refresh().
+
+FEATURE TRACE
+- Employee CRUD: modal/row actions -> /api/employees[/id] ->
+  employee.service -> repository -> Atlas -> refresh -> table update.
+- Dashboard: page load -> getAdminDashboardData -> counts/recent -> UI;
+  CRUD success revalidatePath dashboard fresh aagum.
+- Task: POST create / PATCH status / PUT edit (employee re-check) /
+  DELETE -> task.service -> task.repository -> Atlas tasks ->
+  dashboard counts + router.refresh UI update.
+- Auth: login -> access+refresh cookies -> /api/auth/me + guards;
+  access expire -> POST /api/auth/refresh (old refresh consumed/revoked,
+  pudhu pair) -> logout revoke.
+- Employee account: Admin Create Login -> POST .../account -> users
+  (employeeId link) -> employee login -> own tasks dashboard/PATCH;
+  Start/Complete ownership-filtered (pending->active->completed, no reverse).
+
+COMMANDS (PowerShell: npm.cmd / npx.cmd)
+- `npm.cmd install` deps | `npm.cmd run dev` :3000 | `npm.cmd run build`
+- `npm.cmd run start` (build-ku piragu) | `npm.cmd run lint`
+- `npx.cmd tsc --noEmit` typecheck
+- Warning: DB index/schema destructive ops munnaadi verify/backup.
+
+STATUS
+- Completed: employees CRUD API+UI, search/filter/sort/pagination,
+  live dashboard, tasks CRUD, auth foundation, employee login
+  accounts + own-task access + employee guard, token rotation,
+  employee dashboard + Start/Complete + CSS, logout/session,
+  auto-refresh, demo simplification/merges (28 files), blueprint rules.
+- Working: /, /login, /signup, /employee/dashboard, /admin/dashboard,
+  /admin/employees, /admin/tasks, /api/auth*, /api/employees*
+  (admin-only), /api/tasks*.
+- Partial: sidebar Attendance/Settings inert; topbar static;
+  tasks admin APIs public (guard pending).
+- Pending: tasks admin-API guard, password change/reset, server-side
+  pagination, toast, profile page, department mgmt, git commit.
+- Next immediate: Tasks API admin guard + final auth/security testing.
+
+KNOWN NOTES (errors log-la repeat pannaadha issues mattum)
+- Topbar title hardcoded; unused files/empty folders cleanup panniyachu (Lesson 27).
+- Pagination client-side (server all docs fetch); tasks findAll limit 100.
+- Tasks DB + employee test users cleanup panniyachu (2026-12-14);
+  real employees-ku Create Login innum pannaadha (UI ready).
+- Admin credentials user-set (email/password indha file-la illa);
+  loginSchema min 4 (demo), creation schemas min 8. Setup endpoint removed (Lesson 28).
+- Logout: refresh revoke + cookies clear; already-issued access
+  token max 15m valid (stateless JWT caveat).
+- Old `ems_session` cookie deprecated — ella users-um pudhu login
+  (access+refresh cookies) panna vendum.
+- `.next/types` stale warning: build+dev ondra run aana tsc error varalam.
+- Dynamic pages `instant = false` (loading.tsx illa) — Suspense boundary
+  thevai illa; connection() request-time rendering.
+- Tasks APIs ippo public (employee branch mattum ownership check);
+  admin CRUD guard innum pending.
+
