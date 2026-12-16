@@ -9,14 +9,53 @@ import {
   Activity,
   CheckCircle2,
   RefreshCw,
-  Pencil,
-  Trash2,
   X,
 } from "lucide-react";
 
-import { authFetch } from "@/lib/authfetch";
-import type { TaskResponse, TaskStatus, EmployeeResponse } from "@/types";
+import { getServerFieldErrors } from "@/lib/authfetch";
+import type { TaskResponse, TaskStatus, EmployeeResponse } from "@/lib/types";
+import { TaskActions } from "./task-actions";
 
+type FieldErrors = Record<string, string>;
+
+const priorityStyles: Record<string, string> = {
+  high: "bg-[#fff0ed] text-[#d74c4c]",
+  medium: "bg-[#fff5e5] text-[#bc8129]",
+  low: "bg-[#e9f3ff] text-[#3d7bc1]",
+};
+
+const statusStyles: Record<string, string> = {
+  pending: "bg-[#fff4e5] text-[#ae7621]",
+  active: "bg-[#eaf1ff] text-[#466fc2]",
+  completed: "bg-[#e6f8ed] text-[#218b58]",
+};
+
+const thClass =
+  "bg-[#f8f9fc] px-3.5 py-3.5 text-[10px] font-bold tracking-[0.5px] text-black";
+const tdClass =
+  "border-b border-[#eff0f5] px-3.5 py-4 text-xs text-black";
+
+function validateTaskFields(data: {
+  title?: unknown;
+  employeeId?: unknown;
+  description?: unknown;
+}): FieldErrors {
+  const errors: FieldErrors = {};
+
+  if (String(data.title ?? "").trim().length < 3) {
+    errors.title = "Title must be at least 3 characters";
+  }
+
+  if (!String(data.employeeId ?? "")) {
+    errors.employeeId = "Select an employee";
+  }
+
+  if (String(data.description ?? "").length > 1000) {
+    errors.description = "Description must be at most 1000 characters";
+  }
+
+  return errors;
+}
 
 interface Props {
   tasks: TaskResponse[];
@@ -30,6 +69,14 @@ export default function TaskManager({ tasks, employees }: Props) {
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [assignOpen, setAssignOpen] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+
+  function clearField(field: string) {
+    setFieldErrors((prev) =>
+      prev[field] ? { ...prev, [field]: "" } : prev
+    );
+  }
 
   const activeEmployees = employees.filter(
     (employee) => employee.status === "active"
@@ -41,7 +88,6 @@ export default function TaskManager({ tasks, employees }: Props) {
     const form = event.currentTarget;
     const formData = new FormData(form);
 
-    setLoading(true);
     setError("");
     setSuccess("");
 
@@ -53,6 +99,16 @@ export default function TaskManager({ tasks, employees }: Props) {
       dueDate: String(formData.get("dueDate") ?? "") || null,
     };
 
+    const validationErrors = validateTaskFields(payload);
+
+    if (Object.keys(validationErrors).length > 0) {
+      setFieldErrors(validationErrors);
+      return;
+    }
+
+    setLoading(true);
+    setFieldErrors({});
+
     try {
       const response = await fetch("/api/tasks", {
         method: "POST",
@@ -63,11 +119,19 @@ export default function TaskManager({ tasks, employees }: Props) {
       const result = await response.json();
 
       if (!response.ok) {
+        const serverErrors = getServerFieldErrors(result);
+
+        if (Object.keys(serverErrors).length > 0) {
+          setFieldErrors(serverErrors);
+          return;
+        }
+
         throw new Error(result.message || "Unable to assign task");
       }
 
       form.reset();
       setSuccess("Task assigned successfully!");
+      setAssignOpen(false);
       router.refresh();
     } catch (err) {
       setError(
@@ -113,25 +177,40 @@ export default function TaskManager({ tasks, employees }: Props) {
   };
 
   return (
-    <div className={"mgr-page"}>
-      <header className={"mgr-heading"}>
+    <div className="grid gap-6">
+      <header className="flex flex-wrap items-center justify-between gap-3.75 max-[560px]:flex-col max-[560px]:items-start">
         <div>
-          <span className={"mgr-eyebrow"}>WORK MANAGEMENT</span>
-          <h1>Task Management</h1>
-          <p>Assign tasks and monitor your team&apos;s progress.</p>
+          <span className="text-[10px] font-extrabold tracking-[1.4px] text-[#6958dd]">WORK MANAGEMENT</span>
+          <p className="text-xs text-black">Assign tasks and monitor your team&apos;s progress.</p>
         </div>
 
-        <button
-          type="button"
-          className={"mgr-refresh"}
-          onClick={() => router.refresh()}
-        >
-          <RefreshCw size={16} />
-          Refresh
-        </button>
+        <div className="flex flex-wrap gap-2.5">
+          <button
+            type="button"
+            className="flex items-center justify-center gap-2.25 rounded-[11px] border-0 bg-[#efedff] px-4.25 py-3 text-xs font-bold text-[#6258d5] transition hover:-translate-y-px hover:brightness-95"
+            onClick={() => router.refresh()}
+          >
+            <RefreshCw size={16} />
+            Refresh
+          </button>
+
+          <button
+            type="button"
+            className="flex items-center justify-center gap-2.25 rounded-[11px] border-0 bg-[#6258e8] px-4.25 py-3 text-xs font-bold text-white transition hover:-translate-y-px hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={() => {
+              setError("");
+              setSuccess("");
+              setFieldErrors({});
+              setAssignOpen(true);
+            }}
+          >
+            <Plus size={18} />
+            Assign New Task
+          </button>
+        </div>
       </header>
 
-      <section className={"mgr-stats"}>
+      <section className="grid grid-cols-1 gap-4 min-[561px]:grid-cols-2 min-[901px]:grid-cols-4">
         <Stat icon={ClipboardList} label="Total Tasks" value={counts.total} />
         <Stat icon={Clock} label="Pending" value={counts.pending} />
         <Stat icon={Activity} label="Active" value={counts.active} />
@@ -142,128 +221,171 @@ export default function TaskManager({ tasks, employees }: Props) {
         />
       </section>
 
-      <section className={"mgr-panel"}>
-        <div className={"mgr-panelHeading"}>
-          <div>
-            <h2>
-              <Plus size={19} /> Assign New Task
-            </h2>
-            <p>Create a task and assign it to an employee.</p>
-          </div>
-        </div>
+      {assignOpen && (
+        <div className="fixed inset-0 z-200 grid place-items-center bg-[#111827a8] p-4.5 backdrop-blur-[7px]">
+          <form className="max-h-[90vh] w-[min(100%,460px)] overflow-y-auto rounded-[20px] bg-white p-6.25 shadow-[0_25px_80px_#0003]" onSubmit={handleCreate} noValidate>
+            <div className="mb-5.5 flex items-center justify-between">
+              <h2>
+                <Plus size={19} /> Assign New Task
+              </h2>
+              <button
+                type="button"
+                className="border-0 bg-transparent"
+                onClick={() => setAssignOpen(false)}
+                aria-label="Close"
+              >
+                <X />
+              </button>
+            </div>
 
-        <form onSubmit={handleCreate} className={"mgr-form"}>
-          <label>
-            Task Title
-            <input
-              name="title"
-              required
-              minLength={3}
-              maxLength={100}
-              placeholder="Enter task title"
-            />
-          </label>
+            <label className="mb-3.75 grid gap-2 text-xs font-bold text-black">
+              Task Title
+              <input
+                className="w-full rounded-[10px] border border-[#e6e9f0] bg-[#fafbfe] p-3 text-xs text-black outline-none focus:border-[#8072eb] focus:shadow-[0_0_0_3px_#7869e817]"
+                name="title"
+                required
+                minLength={3}
+                maxLength={100}
+                placeholder="Enter task title"
+                autoFocus
+                onInput={() => clearField("title")}
+              />
+              {fieldErrors.title && (
+                <span className="mt-1 block text-xs font-bold text-red-600">{fieldErrors.title}</span>
+              )}
+            </label>
 
-          <label>
-            Assign Employee
-            <select name="employeeId" required defaultValue="">
-              <option value="" disabled>
-                Select employee
-              </option>
-              {activeEmployees.map((employee) => (
-                <option key={employee.id} value={employee.id}>
-                  {employee.name} – {employee.department}
+            <label className="mb-3.75 grid gap-2 text-xs font-bold text-black">
+              Assign Employee
+              <select
+                className="w-full rounded-[10px] border border-[#e6e9f0] bg-[#fafbfe] p-3 text-xs text-black outline-none focus:border-[#8072eb] focus:shadow-[0_0_0_3px_#7869e817]"
+                name="employeeId"
+                required
+                defaultValue=""
+                onChange={() => clearField("employeeId")}
+              >
+                <option value="" disabled>
+                  Select employee
                 </option>
-              ))}
-            </select>
-          </label>
+                {activeEmployees.map((employee) => (
+                  <option key={employee.id} value={employee.id}>
+                    {employee.name} – {employee.department}
+                  </option>
+                ))}
+              </select>
+              {fieldErrors.employeeId && (
+                <span className="mt-1 block text-xs font-bold text-red-600">
+                  {fieldErrors.employeeId}
+                </span>
+              )}
+            </label>
 
-          <label>
-            Priority
-            <select name="priority" defaultValue="medium">
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-            </select>
-          </label>
+            <label className="mb-3.75 grid gap-2 text-xs font-bold text-black">
+              Priority
+              <select name="priority" defaultValue="medium">
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            </label>
 
-          <label>
-            Due Date
-            <input name="dueDate" type="date" />
-          </label>
+            <label className="mb-3.75 grid gap-2 text-xs font-bold text-black">
+              Due Date
+              <input className="w-full rounded-[10px] border border-[#e6e9f0] bg-[#fafbfe] p-3 text-xs text-black outline-none focus:border-[#8072eb] focus:shadow-[0_0_0_3px_#7869e817]" name="dueDate" type="date" />
+            </label>
 
-          <label className={"mgr-fullWidth"}>
-            Description
-            <textarea
-              name="description"
-              rows={3}
-              maxLength={1000}
-              placeholder="Describe task requirements..."
-            />
-          </label>
+            <label className="mb-3.75 grid gap-2 text-xs font-bold text-black">
+              Description
+              <textarea
+                className="w-full rounded-[10px] border border-[#e6e9f0] bg-[#fafbfe] p-3 text-xs text-black outline-none focus:border-[#8072eb] focus:shadow-[0_0_0_3px_#7869e817]"
+                name="description"
+                rows={3}
+                maxLength={1000}
+                placeholder="Describe task requirements..."
+                onInput={() => clearField("description")}
+              />
+              {fieldErrors.description && (
+                <span className="mt-1 block text-xs font-bold text-red-600">
+                  {fieldErrors.description}
+                </span>
+              )}
+            </label>
 
-          <button
-            className={"mgr-submit"}
-            disabled={loading || activeEmployees.length === 0}
-          >
-            {loading ? "Assigning..." : "Assign Task"}
-            <Plus size={17} />
-          </button>
-        </form>
+            {activeEmployees.length === 0 && (
+              <p className="mt-3.75 text-xs font-semibold text-[#d94747]">
+                No active employees available. Add an active employee first.
+              </p>
+            )}
 
-        {activeEmployees.length === 0 && (
-          <p className={"mgr-error"}>
-            No active employees available. Add an active employee first.
-          </p>
-        )}
+            {error && <p className="mt-3.75 text-xs font-semibold text-[#d94747]">{error}</p>}
 
-        {success && <p className={"mgr-success"}>{success}</p>}
-        {error && <p className={"mgr-error"}>{error}</p>}
-      </section>
+            <div className="mt-5.5 flex justify-end gap-2.5">
+              <button
+                type="button"
+                className="rounded-[10px] border-0 bg-[#f0f1f6] px-4 py-2.75 text-xs font-bold text-black disabled:opacity-60 disabled:cursor-not-allowed"
+                onClick={() => setAssignOpen(false)}
+                disabled={loading}
+              >
+                Cancel
+              </button>
 
-      <section className={"mgr-panel"}>
-        <div className={"mgr-panelHeading"}>
+              <button
+                className="rounded-[10px] border-0 bg-[#6258e8] px-4 py-2.75 text-xs font-bold text-white disabled:opacity-60 disabled:cursor-not-allowed"
+                disabled={loading || activeEmployees.length === 0}
+              >
+                {loading ? "Assigning..." : "Assign Task"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {success && <p className="mt-3.75 text-xs font-semibold text-[#168654]">{success}</p>}
+      {error && !assignOpen && <p className="mt-3.75 text-xs font-semibold text-[#d94747]">{error}</p>}
+
+      <section className="rounded-[18px] border border-[#e8ebf2] bg-white p-6 shadow-[0_5px_22px_#25304b07] max-[560px]:p-3.75">
+        <div className="mb-5.5 flex items-center justify-between gap-3.75">
           <div>
             <h2>All Tasks</h2>
-            <p>View employee assignments and update progress.</p>
+            <p className="text-xs text-black">View employee assignments and update progress.</p>
           </div>
-          <span className={"mgr-resultCount"}>{tasks.length} Tasks</span>
+          <span className="rounded-full bg-[#efedff] px-3 py-2.25 text-[11px] font-bold text-[#6258d5]">{tasks.length} Tasks</span>
         </div>
 
-        <div className={"mgr-tableWrap"}>
+        <div className="overflow-x-auto">
           <table>
             <thead>
               <tr>
-                <th>TASK</th>
-                <th>EMPLOYEE</th>
-                <th>PRIORITY</th>
-                <th>DUE DATE</th>
-                <th>STATUS</th>
-                <th>ACTIONS</th>
+                <th className={thClass}>TASK</th>
+                <th className={thClass}>EMPLOYEE</th>
+                <th className={thClass}>PRIORITY</th>
+                <th className={thClass}>DUE DATE</th>
+                <th className={thClass}>STATUS</th>
+                <th className={thClass}>ACTIONS</th>
               </tr>
             </thead>
 
             <tbody>
               {tasks.map((task) => (
-                <tr key={task.id}>
-                  <td>
-                    <strong>{task.title}</strong>
-                    <small>{task.description || "No description"}</small>
+                <tr key={task.id} className="hover:bg-[#fafaff]">
+                  <td className={tdClass}>
+                    <strong className="block font-bold text-black">{task.title}</strong>
+                    <small className="mt-1.25 block max-w-60 overflow-hidden text-ellipsis text-black">{task.description || "No description"}</small>
                   </td>
 
-                  <td>{task.employeeName}</td>
+                  <td className={tdClass}>{task.employeeName}</td>
 
-                  <td>
+                  <td className={tdClass}>
                     <span
-                      className={`${"mgr-priority"} ${`mgr-${task.priority}`}`}
+                      className={`rounded-full border-0 px-2.75 py-1.75 text-[10px] font-bold capitalize ${priorityStyles[task.priority]}`}
                     >
                       {task.priority}
                     </span>
                   </td>
 
-                  <td>{task.dueDate || "Not set"}</td>
+                  <td className={tdClass}>{task.dueDate || "Not set"}</td>
 
-                  <td>
+                  <td className={tdClass}>
                     <select
                       aria-label={`Status of ${task.title}`}
                       value={task.status}
@@ -274,7 +396,7 @@ export default function TaskManager({ tasks, employees }: Props) {
                           event.target.value as TaskStatus
                         )
                       }
-                      className={`${"mgr-status"} ${`mgr-${task.status}`}`}
+                      className={`cursor-pointer rounded-full border-0 px-2.75 py-1.75 text-[10px] font-bold capitalize disabled:cursor-wait disabled:opacity-50 ${statusStyles[task.status]}`}
                     >
                       <option value="pending">Pending</option>
                       <option value="active">Active</option>
@@ -282,7 +404,7 @@ export default function TaskManager({ tasks, employees }: Props) {
                     </select>
                   </td>
 
-                  <td>
+                  <td className={tdClass}>
                     <TaskActions task={task} employees={employees} />
                   </td>
                 </tr>
@@ -290,7 +412,7 @@ export default function TaskManager({ tasks, employees }: Props) {
 
               {tasks.length === 0 && (
                 <tr>
-                  <td colSpan={6} className={"mgr-empty"}>
+                  <td colSpan={6} className="flex flex-col items-center gap-2.25 p-11.25 text-center text-black">
                     <ClipboardList size={35} />
                     <strong>No tasks available</strong>
                     <span>Create your first task above.</span>
@@ -315,259 +437,14 @@ function Stat({
   value: number;
 }) {
   return (
-    <article className={"mgr-stat"}>
-      <div className={"mgr-statIcon"}>
+    <article className="flex items-center gap-3.75 rounded-[17px] border border-[#e8ebf2] bg-white p-5.25 shadow-[0_5px_22px_#25304b07] max-[560px]:p-3.5">
+      <div className="grid h-11.25 w-11.25 place-items-center rounded-[13px] bg-[#efedff] text-[#6958dd]">
         <Icon size={21} />
       </div>
       <div>
-        <p>{label}</p>
-        <strong>{value}</strong>
+        <p className="m-0 mb-1.5 text-[11px] text-black">{label}</p>
+        <strong className="text-[26px] font-extrabold max-[560px]:text-[22px]">{value}</strong>
       </div>
     </article>
-  );
-}
-
-// ----- Admin task edit/delete (merged) -----
-function TaskActions({
-  task,
-  employees,
-}: {
-  task: TaskResponse;
-  employees: EmployeeResponse[];
-}) {
-  const router = useRouter();
-  const [editOpen, setEditOpen] = useState(false);
-  const [deleteOpen, setDeleteOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
-  async function handleUpdate(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setLoading(true);
-    setError("");
-
-    const form = new FormData(event.currentTarget);
-    const payload = {
-      title: form.get("title"),
-      description: form.get("description"),
-      employeeId: form.get("employeeId"),
-      priority: form.get("priority"),
-      dueDate: form.get("dueDate") || null,
-    };
-
-    try {
-      const response = await fetch(`/api/tasks?id=${task.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const result = await response.json();
-
-      if (!response.ok) throw new Error(result.message);
-      setEditOpen(false);
-      router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Update failed");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function handleDelete() {
-    setLoading(true);
-    setError("");
-
-    try {
-      const response = await fetch(`/api/tasks?id=${task.id}`, {
-        method: "DELETE",
-      });
-      const result = await response.json();
-
-      if (!response.ok) throw new Error(result.message);
-      setDeleteOpen(false);
-      router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Delete failed");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  return (
-    <>
-      <div className={"mgr-actions"}>
-        <button
-          className={"mgr-edit"}
-          onClick={() => setEditOpen(true)}
-          aria-label="Edit task"
-        >
-          <Pencil size={16} />
-        </button>
-
-        <button
-          className={"mgr-delete"}
-          onClick={() => setDeleteOpen(true)}
-          aria-label="Delete task"
-        >
-          <Trash2 size={16} />
-        </button>
-      </div>
-
-      {editOpen && (
-        <div className={"mgr-overlay"}>
-          <form className={"mgr-modal"} onSubmit={handleUpdate}>
-            <div className={"mgr-header"}>
-              <h2>Edit Task</h2>
-              <button
-                type="button"
-                onClick={() => setEditOpen(false)}
-                aria-label="Close"
-              >
-                <X />
-              </button>
-            </div>
-
-            <label>
-              Task Title
-              <input name="title" defaultValue={task.title} required />
-            </label>
-
-            <label>
-              Assign Employee
-              <select name="employeeId" defaultValue={task.employeeId}>
-                {employees
-                  .filter((e) => e.status === "active")
-                  .map((employee) => (
-                    <option key={employee.id} value={employee.id}>
-                      {employee.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
-
-            <label>
-              Description
-              <textarea name="description" defaultValue={task.description} />
-            </label>
-
-            <label>
-              Priority
-              <select name="priority" defaultValue={task.priority}>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-              </select>
-            </label>
-
-            <label>
-              Due Date
-              <input
-                type="date"
-                name="dueDate"
-                defaultValue={task.dueDate ?? ""}
-              />
-            </label>
-
-            {error && <p className={"mgr-error"}>{error}</p>}
-
-            <div className={"mgr-footer"}>
-              <button
-                type="button"
-                className={"mgr-cancel"}
-                onClick={() => setEditOpen(false)}
-              >
-                Cancel
-              </button>
-
-              <button className={"mgr-save"} disabled={loading}>
-                {loading ? "Saving..." : "Save Changes"}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {deleteOpen && (
-        <div className={"mgr-overlay"}>
-          <div className={"mgr-confirm"}>
-            <div className={"mgr-warning"}>
-              <Trash2 size={24} />
-            </div>
-
-            <h2>Delete Task?</h2>
-            <p>Are you sure you want to delete {task.title}?</p>
-
-            {error && <p className={"mgr-error"}>{error}</p>}
-
-            <div className={"mgr-footer"}>
-              <button
-                type="button"
-                className={"mgr-cancel"}
-                onClick={() => setDeleteOpen(false)}
-                disabled={loading}
-              >
-                Cancel
-              </button>
-
-              <button
-                className={"mgr-danger"}
-                onClick={handleDelete}
-                disabled={loading}
-              >
-                {loading ? "Deleting..." : "Delete"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </>
-  );
-}
-
-// ----- Employee start/complete (merged) -----
-export function EmployeeTaskActions({
-  id,
-  status,
-}: {
-  id: string;
-  status: "pending" | "active" | "completed";
-}) {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
-
-  async function update(status: "active" | "completed") {
-    setLoading(true);
-
-    try {
-      const response = await authFetch(`/api/tasks?id=${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status }),
-      });
-
-      if (!response.ok) {
-        alert("Task update failed");
-        return;
-      }
-
-      router.refresh();
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  if (status === "completed") return <span className="emp-done">Completed ✓</span>;
-
-  return (
-    <button
-      disabled={loading}
-      onClick={() => update(status === "pending" ? "active" : "completed")}
-    >
-      {loading
-        ? "Updating..."
-        : status === "pending"
-          ? "Start Task"
-          : "Complete Task"}
-    </button>
   );
 }

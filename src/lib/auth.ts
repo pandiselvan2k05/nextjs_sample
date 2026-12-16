@@ -6,17 +6,17 @@ import { SignJWT, jwtVerify } from "jose";
 import { randomBytes } from "node:crypto";
 import { ObjectId } from "mongodb";
 
-import { findUserById } from "@/repositories";
+import { findUserById } from "@/lib/repositories";
 import {
   saveRefreshToken,
   consumeRefreshToken,
   revokeRefreshToken,
-} from "@/repositories";
+} from "@/lib/repositories";
 
-import type { SafeUser } from "@/types";
+import type { SafeUser } from "@/lib/types";
 
-const ACCESS_AGE = 15 * 60;
-const REFRESH_AGE = 7 * 24 * 60 * 60;
+const ACCESS_AGE = 1 * 60;
+const REFRESH_AGE = 2 * 60;
 
 const secret = () => {
   const value = process.env.SESSION_SECRET;
@@ -48,7 +48,7 @@ export async function createAuthSession(user: SafeUser) {
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(user.id)
     .setIssuedAt()
-    .setExpirationTime("15m")
+    .setExpirationTime(`${ACCESS_AGE}s`)
     .sign(secret());
 
   const refreshToken = randomBytes(48).toString("base64url");

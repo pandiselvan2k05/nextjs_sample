@@ -3,15 +3,15 @@ import { connection } from "next/server";
 import { revalidatePath } from "next/cache";
 
 import { getCurrentUser } from "@/lib/auth";
-import { updateEmployeeTaskStatus } from "@/repositories";
-import { updateTaskStatusSchema } from "@/schemas";
+import { updateEmployeeTaskStatus } from "@/lib/repositories";
+import { updateTaskStatusSchema } from "@/lib/types";
 import {
   listTasks,
   createTask,
   removeTask,
   updateTask,
   updateTaskStatus,
-} from "@/services";
+} from "@/lib/services";
 
 function getId(request: Request): string {
   return new URL(request.url).searchParams.get("id") ?? "";
@@ -82,6 +82,7 @@ export async function POST(request: Request) {
 }
 
 // PATCH: Status update (?id=) — employee branch ownership-checked
+
 export async function PATCH(request: Request) {
   try {
     const id = getId(request);
@@ -175,6 +176,7 @@ export async function PATCH(request: Request) {
 }
 
 // PUT: Edit task (?id=)
+
 export async function PUT(request: Request) {
   try {
     const id = getId(request);
@@ -229,6 +231,7 @@ export async function PUT(request: Request) {
 }
 
 // DELETE: Delete task (?id=)
+
 export async function DELETE(request: Request) {
   try {
     const deleted = await removeTask(getId(request));

@@ -29,3 +29,23 @@ export async function authFetch(
 
   return response;
 }
+
+export function getServerFieldErrors(
+  result: unknown
+): Record<string, string> {
+  const errors = (
+    result as { errors?: Record<string, string[]> }
+  )?.errors;
+
+  if (!errors || typeof errors !== "object") return {};
+
+  const fieldErrors: Record<string, string> = {};
+
+  for (const [field, messages] of Object.entries(errors)) {
+    if (Array.isArray(messages) && messages[0]) {
+      fieldErrors[field] = messages[0];
+    }
+  }
+
+  return fieldErrors;
+}

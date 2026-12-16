@@ -8,7 +8,7 @@ import {
   getEmployeeCollection,
   getTaskCollection,
   getUserCollection,
-} from "@/db";
+} from "@/lib/db";
 
 import type {
   EmployeeDocument,
@@ -18,7 +18,7 @@ import type {
   TaskStatus,
   UserDocument,
   RefreshTokenDocument,
-} from "@/types";
+} from "@/lib/types";
 
 // ----- Employee -----
 function toText(value: unknown, fallback: string): string {
@@ -308,6 +308,38 @@ export async function insertUser(data: UserDocument): Promise<string> {
   return result.insertedId.toString();
 }
 
+export async function updateUserName(
+  id: string,
+  name: string
+): Promise<boolean> {
+  if (!ObjectId.isValid(id)) return false;
+
+  const collection = await userCollection();
+
+  const result = await collection.updateOne(
+    { _id: new ObjectId(id) },
+    { $set: { name, updatedAt: new Date() } }
+  );
+
+  return result.matchedCount === 1;
+}
+
+export async function updateUserPassword(
+  id: string,
+  passwordHash: string
+): Promise<boolean> {
+  if (!ObjectId.isValid(id)) return false;
+
+  const collection = await userCollection();
+
+  const result = await collection.updateOne(
+    { _id: new ObjectId(id) },
+    { $set: { passwordHash, updatedAt: new Date() } }
+  );
+
+  return result.matchedCount === 1;
+}
+
 export async function findUserByEmployeeId(employeeId: ObjectId) {
   const collection = await userCollection();
 
@@ -411,5 +443,3 @@ export async function findEmployeeByEmail(email: string) {
     email: employee.email,
   };
 }
-
-

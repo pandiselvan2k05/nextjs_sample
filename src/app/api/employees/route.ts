@@ -3,8 +3,8 @@ import { connection } from "next/server";
 import { ZodError } from "zod";
 
 import { requireAdminApi } from "@/lib/auth";
-import { isDuplicateKeyError } from "@/db";
-import { createEmployeeAccountSchema } from "@/schemas";
+import { isDuplicateKeyError } from "@/lib/db";
+import { createEmployeeAccountSchema } from "@/lib/types";
 import {
   createEmployee,
   createEmployeeAccount,
@@ -12,13 +12,11 @@ import {
   listEmployees,
   removeEmployee,
   updateEmployee,
-} from "@/services";
+} from "@/lib/services";
 
 function getId(request: Request): string {
   return new URL(request.url).searchParams.get("id") ?? "";
 }
-
-// GET: Retrieve all employees
 
 export async function GET() {
   // Cache Components: opt out of build-time prerendering first (cookies()
@@ -165,6 +163,7 @@ export async function POST(request: Request) {
 }
 
 // PATCH: Update employee (?id=)
+
 export async function PATCH(request: Request) {
   const auth = await requireAdminApi();
 
@@ -226,6 +225,7 @@ export async function PATCH(request: Request) {
 }
 
 // DELETE: Remove employee (?id=)
+
 export async function DELETE(request: Request) {
   const auth = await requireAdminApi();
 

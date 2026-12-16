@@ -2,7 +2,7 @@ import { connection } from "next/server";
 
 import TaskManager from "@/components/tasks/manager";
 
-import { listTasks, listEmployees } from "@/services";
+import { listTasks, listEmployees } from "@/lib/services";
 
 export const instant = false;
 

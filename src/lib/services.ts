@@ -9,8 +9,8 @@ import {
   createTaskSchema,
   updateTaskSchema,
   updateTaskStatusSchema,
-} from "@/schemas";
-import { getDb, getEmployeeCollection } from "@/db";
+} from "@/lib/types";
+import { getDb, getEmployeeCollection } from "@/lib/db";
 import {
   findAllEmployees,
   insertEmployee,
@@ -26,9 +26,9 @@ import {
   findUserByEmployeeId,
   insertUser,
   findEmployeeForAccount,
-} from "@/repositories";
+} from "@/lib/repositories";
 
-import type { TaskDocument, UserDocument } from "@/types";
+import type { TaskDocument, UserDocument } from "@/lib/types";
 
 // ----- Employee -----
 export async function listEmployees() {

@@ -6,7 +6,7 @@ import type {
   EmployeeDocument,
   TaskDocument,
   UserDocument,
-} from "@/types";
+} from "@/lib/types";
 
 // ----- Connection -----
 const options = {

@@ -37,14 +37,14 @@ async function AdminShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
+    <div className="min-h-screen w-full bg-slate-50">
       <DashboardSidebar />
 
-      <main className="flex-1 min-w-0">
+      <div className="min-h-screen w-full min-w-0 lg:ml-64 lg:w-[calc(100%-16rem)]">
         <DashboardTopbar />
 
-        <section className="p-6 md:p-8">{children}</section>
-      </main>
+        <main className="w-full min-w-0 p-4 sm:p-5 lg:p-6">{children}</main>
+      </div>
     </div>
   );
 }
